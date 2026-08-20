@@ -11,8 +11,8 @@ export const connectDB = async()=>{
 }
 
 const redisConfig = {
-    port: 6379,
-    host: '127.0.0.1',
+    port: Number(process.env.REDIS_PORT) || 6379,
+    host:  '127.0.0.1',
     maxRetriesPerRequest: null
 };
 

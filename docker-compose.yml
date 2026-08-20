@@ -1,0 +1,35 @@
+services:
+
+  frontend:
+    image: bookify-frontend:latest
+    container_name: bookify-frontend
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./Frontend/.env
+    depends_on:
+      - backend
+
+  backend:
+    image: bookify-backend:latest
+    container_name: bookify-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./Backend/.env
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:latest
+    container_name: bookify-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:

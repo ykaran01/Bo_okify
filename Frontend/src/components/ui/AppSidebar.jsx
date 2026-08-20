@@ -18,7 +18,7 @@ import Dropdown from "./Dropdown"
 import Orderbar from '../componestsImp/Orderbar'
 import { BookOpen, ShoppingBag, ShieldCheck } from 'lucide-react'
 
-import SearchBar from "../componestsimp/Search"
+import SearchBar from "../componestsImp/Search"
 
 
 
