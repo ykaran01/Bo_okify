@@ -17,7 +17,8 @@ const client = new InferenceClient(token)
 export const generateEmbdeddings = async (data) => {
     const response = await client.featureExtraction({
         model: 'BAAI/bge-small-en-v1.5',
-        inputs: data
+        inputs: data,
+        provider: "hf-inference"
     })
 
     return response
@@ -25,8 +26,8 @@ export const generateEmbdeddings = async (data) => {
 
 const runnable = new RunnableLambda({
     func: async ({ books, userQuery }) => {
-        
-const systemPrompt = `
+       
+        const systemPrompt = `
 You are Bookify AI, a friendly and helpful book assistant.
 
 Your task is to answer the user's question using ONLY the retrieved book data provided below.
@@ -58,13 +59,13 @@ Answer the user naturally based only on the retrieved book data.
 `;
 
         const response = await client.chatCompletion({
-            provider: "novita",
-            model: "deepseek-ai/DeepSeek-V3-0324",
+            provider:"auto",
+            model: "meta-llama/Llama-3.1-8B-Instruct",
             messages: [
                 { role: "system", content: systemPrompt },
             ],
         })
-       
+
 
         return response.choices[0].message.content
     }
@@ -73,7 +74,7 @@ Answer the user naturally based only on the retrieved book data.
 const userQueryRunnable = new RunnableLambda({
     func: async (userQuery) => {
         const queryEmbeddings = await generateEmbdeddings(userQuery)
-        
+
         const books = await productModules.aggregate([
             {
                 "$vectorSearch": {
@@ -85,32 +86,32 @@ const userQueryRunnable = new RunnableLambda({
                 }
             },
             {
-                $lookup:{
-                    from:"categories",
-                    localField:"category",
-                    foreignField :"_id",
-                    as:"categoryInfo"
+                $lookup: {
+                    from: "categories",
+                    localField: "category",
+                    foreignField: "_id",
+                    as: "categoryInfo"
                 }
             },
             {
-        $unwind: {
-            path: "$categoryInfo",
-            preserveNullAndEmptyArrays: true  
-        }
-    },
+                $unwind: {
+                    path: "$categoryInfo",
+                    preserveNullAndEmptyArrays: true
+                }
+            },
             {
                 $project: {
                     name: 1,
                     description: 1,
                     author: 1,
                     price: 1,
-                    category:"$categoryInfo.name",
-                    _id:0
+                    category: "$categoryInfo.name",
+                    _id: 0
 
                 }
             }
         ])
-        
+
 
         return books
     }

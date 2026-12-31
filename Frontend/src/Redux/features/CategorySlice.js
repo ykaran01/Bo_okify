@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import axios from 'axios'
 const API = axios.create({
-    baseURL: import.meta.env.VITE_URL,
+    baseURL: import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_URL || "http://localhost:5000/api",
     withCredentials: true,
 })
 export const fetchCategory = createAsyncThunk('fetchCategory',

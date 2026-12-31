@@ -6,7 +6,7 @@ import Apiresponse from "../utilities/apiResponse.js";
 export const  bookifyAI = asyncHandeler (async(req,res)=>{
 
     const {data} = req.body 
-   
+  
     const response  = await chain.invoke(data)
     
    

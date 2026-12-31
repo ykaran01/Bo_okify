@@ -1,45 +1,71 @@
-import React, { useEffect, useRef } from 'react';
-import { SignIn, useUser, useAuth } from '@clerk/clerk-react';
-
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/useAuth";
 
 const Signin = () => {
-    const { isLoaded, isSignedIn, user } = useUser();
-    
-
-   
+    const { isLoaded, isSignedIn, login } = useAuth();
+    const navigate = useNavigate();
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
-        const sendUser = async () => {
-            if (!isLoaded || !isSignedIn || !user) return;
-            if (sent.current) return;
+        if (isLoaded && isSignedIn) navigate("/", { replace: true });
+    }, [isLoaded, isSignedIn, navigate]);
 
-            sent.current = true;
-
-            try {
-                const token = await getToken();
-
-                await signInservice();
-
-            } catch (err) {
-                console.log(err);
-            }
-        };
-
-        sendUser();
-
-    }, [isLoaded, isSignedIn, user]);
-
-    if (!isLoaded) {
-        return (
-            <div className="w-screen h-screen flex justify-center items-center bg-zinc-900 text-white">
-                Loading...
-            </div>
-        );
-    }
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setError("");
+        setIsSubmitting(true);
+        try {
+            await login({ email, password });
+            navigate("/", { replace: true });
+        } catch (err) {
+            setError(err.response?.data?.message || "Unable to sign in. Please try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
     return (
-        <div className="w-screen h-screen flex justify-center items-center bg-zinc-900">
-            <SignIn signUpUrl="/signup" />
+        <div className="w-screen min-h-screen flex justify-center items-center bg-zinc-900 px-4 text-white">
+            <form onSubmit={handleSubmit} className="w-full max-w-md rounded-xl border border-zinc-800 bg-zinc-950 p-8 shadow-xl">
+                <h1 className="mb-6 text-2xl font-bold">Sign in to Bookify</h1>
+                {error && <p role="alert" className="mb-4 text-sm text-red-400">{error}</p>}
+                <label className="mb-4 block text-sm">
+                    Email
+                    <input
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
+                    />
+                </label>
+                <label className="mb-6 block text-sm">
+                    Password
+                    <input
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
+                    />
+                </label>
+                <button
+                    type="submit"
+                    disabled={!isLoaded || isSubmitting}
+                    className="w-full rounded-md bg-purple-600 py-2 font-semibold hover:bg-purple-700 disabled:opacity-60"
+                >
+                    {isSubmitting ? "Signing in..." : "Sign in"}
+                </button>
+                <p className="mt-5 text-sm text-zinc-400">
+                    New to Bookify? <Link className="text-orange-400 hover:underline" to="/signup">Create an account</Link>
+                </p>
+            </form>
         </div>
     );
 };

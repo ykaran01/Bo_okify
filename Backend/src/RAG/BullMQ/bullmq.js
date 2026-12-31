@@ -11,7 +11,7 @@ const booksQueue = new Queue("RAG_WORKER_QUEUE", {
 
 
 export const bookesQueueFun = async (data) => {
-
+    console.log("hii")
     await booksQueue.add(`book_${count}`, data)
     count++
 }

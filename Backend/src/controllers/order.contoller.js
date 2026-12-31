@@ -3,15 +3,14 @@ import ApiResponse from "../utilities/apiResponse.js";
 import cartModule from "../modules/cart.modules.js";
 import { asyncHandeler } from "../utilities/asyncHandler.js";
 import { orderModel } from "../modules/order.module.js";
+import userModel from "../modules/user.modules.js";
 import Apiresponse from "../utilities/apiResponse.js";
 import { createAddress } from "../service/address.service.js";
 import { checking, changeInDb } from "../service/helper.service.js";
-import { clerkClient, createClerkClient } from "@clerk/express";
 import { sendMail } from "../service/email.service.js";
 import crypto from 'crypto';
+import mongoose from "mongoose";
 import razorpay from "../config/razorpay.config.js";
-const clerk = await createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY })
-
 const orderController = asyncHandeler(async (req, res) => {
     const userId = req.user;
     const { shippingAddress, phoneNumber } = req.body;
@@ -31,10 +30,9 @@ const orderController = asyncHandeler(async (req, res) => {
         ...shippingAddress,
         user: userId,
     });
-    const user = await clerk.users.getUser(req.user);
     const order = await orderModel.create({
         user: userId,
-        username: user.fullName,
+        username: req.authUser.name,
         item: cart.items,
         totalPrice: cart.totalPrice,
         shippingAddress: shippingAddressDoc,
@@ -62,7 +60,7 @@ const verify_payemt_order = asyncHandeler(async (req, res) => {
     if (generatedSignature !== razorpay_signature) {
         throw new ApiError(400, "payment is unsuccesfull")
     }
-    const order = await orderModel.findOne({ razorpayOrderId: razorpay_order_id });
+    const order = await orderModel.findOne({ razorpayOrderId: razorpay_order_id, user: req.user });
     const cart = await cartModule.findOne({ user: req.user })
     if (!order || !cart) {
         throw new ApiError(404, "Data Not Found")
@@ -75,8 +73,7 @@ const verify_payemt_order = asyncHandeler(async (req, res) => {
     await cart.save();
     await changeInDb(order.item);
     await order.save()
-    const user = await clerk.users.getUser(req.user);
-    sendMail({ OrderStatus: order.orderStatus, email: user.emailAddresses[0].emailAddress })
+    sendMail({ OrderStatus: order.orderStatus, email: req.authUser.email })
     return res.status(201).json(
         new ApiResponse(201, null, "Order placed && Payment is successfull successfully")
     );
@@ -92,14 +89,17 @@ const changeOrderStatus = asyncHandeler(async (req, res) => {
     const order = await orderModel.findByIdAndUpdate(
         orderId,
         { orderStatus: status },
-
-
+        { new: true }
     );
-    const user = await clerk.users.getUser(order.user);
-    sendMail({ OrderStatus: order.orderStatus, email: user.emailAddresses[0].emailAddress })
-
     if (!order) {
         throw new ApiError(404, "Order not found");
+    }
+
+    const user = mongoose.isValidObjectId(order.user)
+        ? await userModel.findById(order.user)
+        : null;
+    if (user) {
+        sendMail({ OrderStatus: order.orderStatus, email: user.email });
     }
 
     res.status(200).json(

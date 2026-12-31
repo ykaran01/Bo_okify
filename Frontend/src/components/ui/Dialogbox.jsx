@@ -5,7 +5,7 @@ import {
     DialogTitle,
     DialogFooter
 } from "@/components/ui/dialog";
-import { useUser } from "@clerk/clerk-react";
+import { useAuth } from "../../auth/useAuth";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { placeorder } from "../componestsImp/service/payment.service.js";
@@ -22,7 +22,7 @@ const STATES = [
 
 const Dialogbox = () => {
 
-    const { isLoaded, user } = useUser();
+    const { isLoaded, user } = useAuth();
     const navigate = useNavigate();
     
     const [Address, setAddress] = useState({
@@ -38,7 +38,7 @@ const Dialogbox = () => {
         return <div className="text-white text-center mt-10">Loading...</div>;
     }
 
-    const name = user?.fullName || "Guest User";
+    const name = user?.name || "Guest User";
 
     const handleChange = (e) => {
         const { name, value } = e.target;
