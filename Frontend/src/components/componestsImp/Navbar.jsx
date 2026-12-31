@@ -1,27 +1,31 @@
 import React, { useState } from "react";
-import { ShoppingCart } from "lucide-react";
+import { LogOut, ShoppingCart } from "lucide-react";
 import Cartbar from "./Cartbar";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
-import {
-  SignedIn,
-  SignedOut,
-  SignInButton,
-  UserButton,
-} from "@clerk/clerk-react";
-
+import { useAuth } from "../../auth/useAuth";
+import { showErrorToast } from "../../helper/toast.helper.js";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   // This state is ONLY for Cartbar
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const book = useSelector((state) => state.cart.value) || [];
   const n = book.length;
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/");
+    } catch {
+      showErrorToast("Unable to sign out. Please try again.");
+    }
+  };
 
   return (
     <header className="w-full sticky top-0 z-50 bg-slate-900 border-b border-slate-800 shadow-md">
@@ -144,36 +148,20 @@ const Navbar = () => {
                 justify-end
               "
             >
-              <SignedIn>
-                <UserButton
-                  afterSignOutUrl="/"
-                  appearance={{
-                    elements: {
-                      avatarBox: "w-8 h-8",
-                    },
-                  }}
-                />
-              </SignedIn>
-
-              <SignedOut>
-                <SignInButton mode="modal">
-                  <button
-                    className="
-                      px-3
-                      py-1.5
-                      text-xs
-                      font-semibold
-                      text-white
-                      bg-purple-600
-                      hover:bg-purple-700
-                      rounded-lg
-                      active:scale-95
-                    "
-                  >
-                    Sign In
-                  </button>
-                </SignInButton>
-              </SignedOut>
+              {user ? (
+                <button
+                  onClick={handleLogout}
+                  aria-label="Sign out"
+                  className="flex items-center gap-1 rounded-lg bg-zinc-800 px-2 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700"
+                >
+                  <LogOut size={14} />
+                  Sign out
+                </button>
+              ) : (
+                <button onClick={() => navigate("/signin")} className="px-3 py-1.5 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg active:scale-95">
+                  Sign In
+                </button>
+              )}
             </div>
 
           </div>
@@ -238,19 +226,16 @@ const Navbar = () => {
               justify-end
             "
           >
-            <SignedIn>
-              <UserButton
-                afterSignOutUrl="/"
-                appearance={{
-                  elements: {
-                    avatarBox:
-                      "w-9 h-9 border border-slate-700",
-                  },
-                }}
-              />
-            </SignedIn>
-
-            <SignedOut>
+            {user ? (
+              <button
+                onClick={handleLogout}
+                aria-label="Sign out"
+                className="flex items-center gap-2 rounded-lg bg-zinc-800 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-700"
+              >
+                <span className="max-w-32 truncate">{user.name}</span>
+                <LogOut size={15} />
+              </button>
+            ) : (
               <button
                 onClick={() => navigate("/signin")}
                 className="
@@ -267,7 +252,7 @@ const Navbar = () => {
               >
                 Sign In
               </button>
-            </SignedOut>
+            )}
           </div>
 
         </div>

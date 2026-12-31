@@ -247,23 +247,28 @@ Create a `.env` file for the backend.
 
 ```env
 PORT=5000
-
-MONGO_URI=your_mongodb_connection_string
-
-JWT_SECRET=your_jwt_secret
-
-REDIS_URL=redis://redis:6379
-
-HF_TOKEN=your_huggingface_token
+MONGODB_URL=your_mongodb_connection_string
+JWT_SECRET=your_random_secret_at_least_32_bytes
+FRONTEND_URL=http://localhost:5173
+ADMIN_EMAIL=your_email_sender_address
+PASS=your_email_app_password
 ```
 
 For the frontend, create the required environment variables according to your Vite configuration.
 
 ```env
-VITE_API_URL=http://localhost:5000
+VITE_API_BASE_URL=http://localhost:5000/api
 ```
 
 > Never commit your actual `.env` files or API keys to GitHub.
+
+Authentication uses a JWT in an HttpOnly cookie. Create a random `JWT_SECRET` of at least 32 bytes before starting the backend. New accounts have the `user` role; to grant admin access, promote the intended account directly in MongoDB after signup:
+
+```javascript
+db.users.updateOne({ email: "admin@example.com" }, { $set: { role: "admin" } })
+```
+
+Admin access is assigned in the database rather than from an unverified signup email.
 
 ## Running Locally
 

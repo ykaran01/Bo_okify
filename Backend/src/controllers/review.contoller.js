@@ -3,9 +3,6 @@ import { ApiError } from "../utilities/apiError.js"
 import Apiresponse from "../utilities/apiResponse.js"
 import { asyncHandeler } from "../utilities/asyncHandler.js"
 
-import { clerkClient, createClerkClient } from "@clerk/express";
-const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY })
-
 export const reviewController = asyncHandeler(async (req, res) => {
 
     const { Id } = req.params;
@@ -15,16 +12,12 @@ export const reviewController = asyncHandeler(async (req, res) => {
     if (!rating || !comment) {
         throw new ApiError(400, "Rating and comment fields are required.");
     }
-    const clerkUser = await clerk.users.getUser(userId);
-    const fallbackUsername = clerkUser.fullName || clerkUser.username || "Unknown User";
-
-
     const review = await reviewModel.create({
         user: userId,
         product: Id,
         rating: Number(rating),
         comment: comment.trim(),
-        username: fallbackUsername
+        username: req.authUser.name
     });
 
     if (!review) {
@@ -57,15 +50,10 @@ const deleteReview = asyncHandeler(async (req, res) => {
     if (!authenticate) {
         throw new ApiError(404, 'Review Not Found')
     }
-    const userinfo = await clerk.users.getUser(user)
-    const email = userinfo.emailAddresses[0].emailAddress
-
-    let review
-    if(authenticate.user===user || email===process.env.ADMIN_EMAIL){
-          review = await reviewModel.findByIdAndDelete(reviewId)
-    }else{
+    if (String(authenticate.user) !== user && req.authUser.role !== "admin") {
         throw new ApiError(403,'Forbideen User')
     }
+    await reviewModel.findByIdAndDelete(reviewId)
     res.status(204).json(
         new Apiresponse(204,null, 'Review deleted successfully')
     )

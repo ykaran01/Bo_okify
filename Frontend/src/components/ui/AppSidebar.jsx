@@ -25,7 +25,7 @@ import SearchBar from "../componestsImp/Search"
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { increment, decrement, add } from "../../Redux/features/CartSlice";
-import { useUser } from "@clerk/clerk-react";
+import { useAuth } from "../../auth/useAuth";
 import { useNavigate } from "react-router-dom";
 import { search } from "../componestsImp/service/service.js";
 import { showErrorToast } from "../../helper/toast.helper.js";
@@ -40,13 +40,8 @@ export default function AppSidebar() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const cartItems = useSelector((state) => state.cart.value) || [];
-  const { user, isLoaded } = useUser();
-
-  let admin = false;
-  if (isLoaded) {
-    const email = user?.emailAddresses?.[0]?.emailAddress || "";
-    admin = email === import.meta.env.VITE_EMAIL;
-  }
+  const { user } = useAuth();
+  const admin = user?.role === "admin";
 
   useEffect(() => {
     if (!query.trim() && selectedCategory === null) {
@@ -87,7 +82,13 @@ export default function AppSidebar() {
   };
 
   const handleDecrement = (bookId) => dispatch(decrement(bookId));
-  const handleOpenOrders = () => setIsOrderOpen(true);
+  const handleOpenOrders = () => {
+    if (!user) {
+      navigate("/signin");
+      return;
+    }
+    setIsOrderOpen(true);
+  };
 
   return (
     <>
@@ -201,7 +202,7 @@ export default function AppSidebar() {
             Your Orders
           </button>
 
-          {isLoaded && admin && (
+          {admin && (
             <button
               onClick={() => navigate("/admin")}
               className="flex items-center justify-center gap-2 py-1.5 px-4 text-xs font-medium text-white bg-green-700 hover:bg-emerald-950/60 border border-emerald-900/50 w-full cursor-pointer rounded transition-colors"

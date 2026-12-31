@@ -1,8 +1,7 @@
 services:
 
   frontend:
-    image: bookify-frontend:latest
-    container_name: bookify-frontend
+    build: ./Frontend
     ports:
       - "5173:5173"
     env_file:
@@ -11,8 +10,7 @@ services:
       - backend
 
   backend:
-    image: bookify-backend:latest
-    container_name: bookify-backend
+    build: ./Backend
     ports:
       - "5000:5000"
     env_file:

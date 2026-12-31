@@ -22,6 +22,7 @@ import SidebarLayout from "./components/ui/SidebarLayout.jsx";
 import AdminSidebarLayout from "./components/componestsImp/Adminfolder/AdminSidebarLayout.jsx";
 
 import Dialogbox from "./components/ui/Dialogbox.jsx";
+import { RequireAdmin, RequireAuth } from "./auth/AuthGuard.jsx";
 
 const App = () => {
   return (
@@ -73,7 +74,11 @@ const App = () => {
         ====================================== */}
 
         <Route
-          element={<AdminSidebarLayout />}
+          element={
+            <RequireAdmin>
+              <AdminSidebarLayout />
+            </RequireAdmin>
+          }
         >
           <Route
             path="/admin"
@@ -108,7 +113,11 @@ const App = () => {
 
         <Route
           path="/dialog"
-          element={<Dialogbox />}
+          element={
+            <RequireAuth>
+              <Dialogbox />
+            </RequireAuth>
+          }
         />
 
       </Routes>

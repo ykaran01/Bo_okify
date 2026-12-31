@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { addreview, getReviews, deleteReview } from './service/service';
 import { Trash } from 'lucide-react';
-import { useUser } from '@clerk/clerk-react';
+import { useAuth } from "../../auth/useAuth";
 import { showErrorToast } from "../../helper/toast.helper.js";
 
 const Review = ({ id }) => {
@@ -10,8 +10,8 @@ const Review = ({ id }) => {
     const [allReviews, setAllReviews] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
 
-    const { user } = useUser();
-    const userid = user?.id;
+    const { user } = useAuth();
+    const userid = user?._id;
 
     const deleteit = async (reviewId) => {
         try {
@@ -139,7 +139,7 @@ const Review = ({ id }) => {
                                         {"☆".repeat(5 - (rev.rating || rev.ratingnum || 5))}
                                     </div>
                                     
-                                    {(userid === rev.user || rev.user === import.meta.env.VITE_EMAIL) && (
+                                    {(userid === rev.user || user?.role === "admin") && (
                                         <button
                                             onClick={() => deleteit(rev._id)}
                                             className='cursor-pointer text-zinc-400 hover:text-red-400 transition p-1'
