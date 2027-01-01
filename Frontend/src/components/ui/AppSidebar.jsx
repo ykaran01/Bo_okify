@@ -8,12 +8,6 @@ import {
 
   SidebarFooter,
 } from "@/components/ui/sidebar";
-
-
-
-
-
-
 import Dropdown from "./Dropdown"
 import Orderbar from '../componestsImp/Orderbar'
 import { BookOpen, ShoppingBag, ShieldCheck } from 'lucide-react'
