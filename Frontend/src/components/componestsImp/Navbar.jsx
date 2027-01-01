@@ -226,33 +226,34 @@ const Navbar = () => {
               justify-end
             "
           >
-            {user ? (
-              <button
-                onClick={handleLogout}
-                aria-label="Sign out"
-                className="flex items-center gap-2 rounded-lg bg-zinc-800 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-700"
-              >
-                <span className="max-w-32 truncate">{user.name}</span>
-                <LogOut size={15} />
-              </button>
-            ) : (
-              <button
-                onClick={() => navigate("/signin")}
-                className="
-                  px-3
-                  py-1.5
-                  text-xs
-                  font-semibold
-                  text-white
-                  bg-purple-600
-                  hover:bg-purple-700
-                  rounded-lg
-                  active:scale-95
-                "
-              >
-                Sign In
-              </button>
-            )}
+            
+{user ? (
+    <button
+        onClick={handleLogout}
+        aria-label={`Sign out ${user.name}`}
+        title="Sign out"
+        className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-semibold text-white transition-all hover:border-purple-500/50 hover:bg-zinc-700 active:scale-95"
+    >
+        {/* Avatar */}
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-600 text-sm font-bold uppercase text-white shadow-md shadow-purple-900/30">
+            {user.name?.trim()?.charAt(0) || "U"}
+        </span>
+
+        {/* Username */}
+        
+
+        <LogOut size={15} className="text-zinc-400" />
+    </button>
+) : (
+    <button
+        onClick={() => navigate("/signin")}
+        className="flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-purple-700 active:scale-95"
+    >
+        Sign In
+    </button>
+)}
+
+           
           </div>
 
         </div>

@@ -10,10 +10,11 @@ export const connectDB = async()=>{
     }
 }
 
-const redisConfig = {
-    host:  "localhost",
-    port: 6793,
-    maxRetriesPerRequest: null
-};
 
-export const redisConnection = new Redis({ port: 6379, host: "127.0.0.1",maxRetriesPerRequest: null });
+export const redisConnection = new Redis(process.env.REDIS_URL, {
+    maxRetriesPerRequest: null,
+    enableReadyCheck: true,
+    retryStrategy(times) {
+        return Math.min(times * 500, 5000);
+    }
+});
