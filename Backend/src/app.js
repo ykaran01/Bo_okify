@@ -5,7 +5,7 @@ const app = express()
  
 
 app.use(cors({
-    origin: 'https://bookify-karan01.vercel.app/',
+    origin: 'https://bookify-karan01.vercel.app',
     credentials:true,
 }))
 app.use(express.urlencoded({ extended: true }))  
